@@ -1,15 +1,20 @@
 import asyncio
-from websockets.asyncio.server import serve
+from websockets.asyncio.server import serve,broadcast
 import datetime
 
 clients = set()
 
+
 async def echo(websockets):
     try:
         clients.add(websockets)
-        await websockets.send(f"Client added. Total number of clients: {len(clients)}")
+        broadcast(clients,f"Client added. Total number of clients: {len(clients)}")
         async for message in websockets:
-            await websockets.send(message)
+            current = set()
+            current.add(websockets)
+            send_message_to = clients - current
+            broadcast(send_message_to,message)
+
 
     finally:
         clients.remove(websockets)
